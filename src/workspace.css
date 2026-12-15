@@ -1,0 +1,341 @@
+.connection-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 13px 16px;
+  background: #f4f9f5;
+  border: 1px solid #dfe9e1;
+  border-radius: 7px;
+}
+.connection-bar label {
+  font-size: 11px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex: 1;
+  color: #61816b;
+}
+.connection-bar select {
+  max-width: 330px;
+}
+.live-label {
+  font-size: 10px;
+  color: #4f8e67;
+}
+.loading-state {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 65px 25px;
+  margin: 20px 0;
+  color: #6b937a;
+  font-size: 13px;
+  text-align: center;
+  background: #f8fbf9;
+}
+.loading-state::before {
+  content: "";
+  display: block;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #d5e8dc;
+  border-top-color: var(--green);
+  border-radius: 50%;
+  margin: 0 auto 15px;
+  animation: spin 1s linear infinite;
+}
+.error-banner {
+  background: #fff5f2;
+  border: 1px solid #edcec3;
+  border-radius: 7px;
+  padding: 18px;
+  color: #9e5947;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.calculation-notes {
+  font-size: 10px;
+  color: #809687;
+  line-height: 1.7;
+  border-top: 1px solid #edf2ee;
+  padding-top: 10px;
+}
+.calculation-notes p {
+  margin: 4px 0;
+}
+.commission-section {
+  border: 1px solid #d8e6dc;
+  border-radius: 8px;
+  background: #f4f9f5;
+  margin-bottom: 25px;
+  padding: 20px;
+}
+.commission-section header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+}
+.commission-section h3 {
+  margin: 0 0 7px;
+  font-size: 14px;
+  color: #285d3c;
+  letter-spacing: -0.3px;
+}
+.commission-section header p {
+  font-size: 10px;
+  color: #8aa08f;
+  margin: 0;
+  line-height: 1.8;
+}
+.commission-totals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 22px;
+  border-top: 1px solid #dfeae2;
+  padding-top: 19px;
+  gap: 20px;
+}
+.commission-totals small {
+  display: block;
+  color: #809b87;
+  font-size: 10px;
+  margin-bottom: 8px;
+}
+.commission-totals strong {
+  color: var(--green);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+.person-plans {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 350px;
+  overflow: auto;
+  padding-right: 3px;
+}
+.person-plans fieldset {
+  border: 1px solid #dce8df;
+  border-radius: 7px;
+  padding: 15px;
+}
+.person-plans legend {
+  font-size: 12px;
+  color: #477a56;
+  padding: 0 7px;
+}
+.person-plan-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.person-plan-grid label {
+  font-size: 10px !important;
+}
+.person-plan-grid input {
+  font-size: 11px !important;
+}
+.library-page .templates-toolbar {
+  flex-wrap: wrap;
+}
+.library-page .templates-toolbar select {
+  max-width: 220px;
+}
+.library-count {
+  padding: 18px 0;
+}
+.native-report-list {
+  border-top: 1px solid var(--border);
+}
+.native-report-list article {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 6px;
+  gap: 18px;
+  border-bottom: 1px solid var(--border);
+}
+.native-report-list h3 {
+  font-size: 13px;
+  font-weight: 550;
+  margin: 0 0 8px;
+}
+.native-report-list p {
+  font-size: 10px;
+  color: #8da192;
+  line-height: 1.8;
+  margin: 0;
+}
+.setup-steps {
+  font-size: 12px;
+  line-height: 1.9;
+  color: #6b8a75;
+  padding-left: 20px;
+  margin: 0;
+}
+.setup-steps li {
+  padding-left: 5px;
+  margin-bottom: 12px;
+}
+.sidebar {
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.sidebar-bottom {
+  flex-shrink: 0;
+}
+.detail-table a {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.templates-toolbar .search-field {
+  max-width: 100%;
+}
+.commission-section + .report-region {
+  margin-top: 8px;
+}
+.report-note {
+  flex-wrap: wrap;
+}
+.form-step select {
+  max-width: 100%;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 1020px) {
+  .commission-totals strong {
+    font-size: 15px;
+  }
+  .commission-section {
+    padding: 17px;
+  }
+  .connection-bar {
+    flex-wrap: wrap;
+  }
+  .live-label {
+    font-size: 9px;
+  }
+  .sidebar-bottom {
+    padding-top: 20px;
+  }
+}
+@media (max-width: 760px) {
+  .connection-bar {
+    gap: 10px;
+  }
+  .connection-bar label {
+    flex: 1 0 100%;
+    font-size: 10px;
+  }
+  .connection-bar .button {
+    margin-left: auto;
+  }
+  .live-label {
+    font-size: 10px;
+  }
+  .commission-section header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 13px;
+  }
+  .commission-section h3 {
+    font-size: 13px;
+  }
+  .commission-section header p {
+    font-size: 10px;
+  }
+  .commission-totals {
+    grid-template-columns: 1fr;
+    gap: 17px;
+    margin-top: 18px;
+  }
+  .commission-totals > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .commission-totals small {
+    margin: 0;
+    font-size: 10px;
+  }
+  .commission-totals strong {
+    font-size: 15px;
+  }
+  .person-plan-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .person-plans {
+    max-height: none;
+    overflow: visible;
+  }
+  .person-plans fieldset {
+    padding: 12px;
+  }
+  .native-report-list article {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .native-report-list h3 {
+    font-size: 12px;
+  }
+  .native-report-list .button {
+    font-size: 10px;
+  }
+  .library-page .templates-toolbar select {
+    width: 100%;
+    max-width: none;
+  }
+  .library-page .templates-toolbar {
+    align-items: stretch;
+  }
+  .library-page .templates-toolbar .button {
+    align-self: flex-end;
+  }
+  .loading-state {
+    font-size: 12px;
+    padding: 45px 20px;
+  }
+  .calculation-notes {
+    font-size: 9px;
+  }
+  .sidebar {
+    max-height: 100dvh;
+  }
+  .sidebar-bottom {
+    padding-top: 20px;
+  }
+  .nav-divider {
+    margin-top: 15px;
+  }
+  .sidebar .nav-item {
+    min-height: 40px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+}
+@media print {
+  .connection-bar,
+  .commission-section header .button {
+    display: none;
+  }
+  .commission-totals {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .loading-state,
+  .error-banner {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-state::before {
+    animation: none;
+  }
+}

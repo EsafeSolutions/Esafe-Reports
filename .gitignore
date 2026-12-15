@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.vite/
+artifacts/
+*.log
+__pycache__/
+*.pyc
+esafe_reports/public/viewer/
+*.egg-info/
+output/
+test-results/

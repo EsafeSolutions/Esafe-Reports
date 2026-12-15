@@ -1,0 +1,12 @@
+{
+ "doctype":"DocType", "name":"ESAFE Report Template", "module":"ESAFE Reports",
+ "autoname":"hash", "engine":"InnoDB", "track_changes":1,
+ "field_order":["title","config_json","remember_dates"],
+ "fields":[
+  {"fieldname":"title","fieldtype":"Data","label":"Template name","reqd":1,"in_list_view":1},
+  {"fieldname":"config_json","fieldtype":"Code","options":"JSON","label":"Report configuration","reqd":1},
+  {"fieldname":"remember_dates","fieldtype":"Check","label":"Remember dates","default":"1"}
+ ],
+ "permissions":[{"role":"Desk User","read":1,"write":1,"create":1,"delete":1,"if_owner":1}],
+ "sort_field":"modified", "sort_order":"DESC"
+}

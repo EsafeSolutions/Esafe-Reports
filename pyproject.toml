@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "esafe_reports"
+version = "0.2.0"
+description = "Simple spreadsheet reports and commission planning for ERPNext 16"
+authors = [{ name = "ESAFE Solutions" }]
+requires-python = ">=3.14"
+license = "MIT"
+dependencies = []
+
+[tool.hatch.build.targets.wheel]
+packages = ["esafe_reports"]
+
+[tool.bench.frappe-dependencies]
+frappe = ">=16.0.0,<17.0.0"
+erpnext = ">=16.0.0,<17.0.0"
