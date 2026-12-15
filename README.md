@@ -17,7 +17,9 @@ Open the printed localhost URL. Node.js 20.19+ or 22.12+ is required for the loc
 
 See [INSTALL.md](INSTALL.md) for the bench installer, permissions, calculation rules and first live acceptance checks. The release ZIP includes compiled frontend assets plus the Frappe app and source.
 
-After installation, sign in and open `/esafe-reports` or the Desk page `/app/esafe-reports`. No browser API keys or CORS changes are required.
+After installation, sign in and click **ESAFE Reports** on the Apps screen, or open `/esafe-reports`. The legacy Desk entry opens the same full-page workspace. No browser API keys or CORS changes are required.
+
+Version 0.2.1 fixes the website controller filename, registers the app tile, and builds the viewer during standard `bench build` and hosted deployments. For an existing blank-page installation, follow the upgrade steps in [INSTALL.md](INSTALL.md).
 
 ## What works
 
@@ -51,6 +53,7 @@ Every query uses Frappe permissions and loaded invoices undergo document/field-l
 ## Build and validate
 
 ```sh
+python -m pip install -r requirements-test.txt
 npm test
 npm run test:e2e
 python tests/run_python_tests.py
@@ -61,7 +64,7 @@ python scripts/package.py
 
 The backend tests require Python 3.14+; a real Frappe database is not needed for pure calculation and endpoint-contract tests. For browser tests, first run `npx playwright install chromium`.
 
-The release package is written to `output/esafe_reports-0.2.0.zip`. Test evidence and remaining live acceptance work are recorded in [VERIFICATION.md](VERIFICATION.md). Local browser tests exercise live API contracts using mocked responses; actual installation and reconciliation on your ERPNext site remain necessary.
+The release package is written to `output/esafe_reports-0.2.1.zip`. Test evidence and remaining live acceptance work are recorded in [VERIFICATION.md](VERIFICATION.md). Browser regression tests render the real website template and load the compiled viewer; live account/financial API responses are mocked. Actual installation and accounting reconciliation on your ERPNext site remain necessary.
 
 ## Code layout
 

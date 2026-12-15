@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "esafe_reports"
-version = "0.2.0"
+version = "0.2.1"
 description = "Simple spreadsheet reports and commission planning for ERPNext 16"
 authors = [{ name = "ESAFE Solutions" }]
 requires-python = ">=3.14"

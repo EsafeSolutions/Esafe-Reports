@@ -1,1 +1,11 @@
-{"doctype":"Page","name":"esafe-reports","module":"ESAFE Reports","title":"ESAFE Reports","standard":"Yes","roles":[{"role":"Desk User"}]}
+{
+  "doctype": "Page",
+  "name": "esafe-reports",
+  "page_name": "ESAFE Reports",
+  "module": "ESAFE Reports",
+  "title": "ESAFE Reports",
+  "type": "",
+  "island": "",
+  "standard": "Yes",
+  "roles": [{ "role": "Desk User" }]
+}
