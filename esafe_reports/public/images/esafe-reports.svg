@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ESAFE Reports">
+  <rect width="64" height="64" rx="16" fill="#16634b"/>
+  <g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 18h28v28H18zM18 27h28M28 18v28M18 37h28"/>
+    <path d="M36 32h3M36 41h3"/>
+  </g>
+</svg>

@@ -1,12 +1,20 @@
-# ESAFE Reports 0.2.0 verification
+# ESAFE Reports 0.2.1 verification
 
 Developed for ERPNext/Frappe 16. The repository includes an installable Frappe app, website/Desk entry points, live API adapter, owner-private templates and an ERPNext native report library.
+
+## Installed-site entry regression fixed
+
+The reported installation returned HTML with unresolved `viewer_js` and `csrf_json` expressions and no asset URLs. Frappe's template loader converts hyphens to underscores when resolving the Python controller, so the old `www/esafe-reports.py` was never executed. It is now `www/esafe_reports.py`.
+
+The patch also registers a permission-aware Apps-screen tile, compiles the viewer through `after_build`, supports copied as well as symlinked assets, clears the old entry-page cache during migration, and replaces the iframe with a direct-opening Desk entry. Missing context or failed frontend assets produce visible diagnostic messages instead of a blank page.
+
+Validation for the patch: 18 JavaScript tests, 27 Python tests (including actual Jinja rendering and entry/controller/auth/manifest contracts), and 12 browser workflows. The new browser entry tests load the actual rendered website template and compiled JS/CSS; their account/data endpoints are mocked. These checks do not mean the patch has been deployed to the installed site.
 
 ## Automated checks
 
 - 18 JavaScript calculation/configuration/export tests: inclusive dates, credits, distinct invoice counts, commissions on sales versus receipt dates, older-invoice receipts, each target bonus method, individual rates, rounding and CSV handling.
-- 17 Python tests: signed allocations, shared salespeople/items, partial receipts, returns, journal adjustments, as-of balances, supplier ledger signs, complete paging, oversized-report rejection, guest/company/field/document permission contracts, private templates and the commission invoice/receipt union.
-- 8 Playwright browser workflows: custom reports, pinning across pages, dynamic dates, template persistence, CSV download, individual commission plans and all three target methods, phone guides/navigation, mocked live company/currency/template/native-report integration, permission errors, failed template writes, export permission and screenshots.
+- 27 Python tests: the original calculation/endpoint contracts plus website controller discovery, actual Jinja rendering, guest/Desk permissions, manifest validation, app registration and hard-link asset publication.
+- 12 Playwright browser workflows: the original reports, commissions and template flows plus the rendered website entry with real compiled assets, asset-error fallback, native Desk opening link and targeted cache invalidation.
 - Both standard Vite production build and the Frappe manifest/asset build are checked. Python source and app JSON/manifest metadata are parsed before packaging.
 
 Python endpoint tests use a strict Frappe double. Live-mode browser tests use mocked API responses. They do **not** substitute for running the app on a real ERPNext database.
@@ -35,6 +43,6 @@ This was visually checked against the working concept for composition, typograph
 
 ## Still required on the user's site
 
-No ERPNext site URL, hosting/server connection or test database was provided. Therefore the following have **not** been performed: real bench installation/migration, real login/CSRF round-trip, permission validation against the site's custom roles, native report route verification on its specific v16 patch, and reconciliation against its accounting records.
+The installed-site URL was supplied for this patch, and its public HTML confirmed the unresolved template variables. Authenticated site or hosting/server access was not available. The patch has **not** been deployed to the site, and its real login/CSRF round-trip, custom-role permissions and financial reconciliation remain to be verified after the update.
 
 Use the installer and first-live-acceptance steps in INSTALL.md. Monetary presentation is rounded to two decimals; unallocated advances are excluded; plans are template-based calculator settings, not automatic payroll or Sales Person master updates.

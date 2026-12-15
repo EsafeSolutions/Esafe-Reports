@@ -4,6 +4,29 @@ This package is a Frappe app, not an ERPNext Server Script. Install it on the **
 
 ## Server installation
 
+### Existing installation: update to 0.2.1
+
+This patch fixes the missing Apps-screen icon and the blank report page. Frappe requires `www/esafe_reports.py` as the controller for `/esafe-reports`; the old hyphenated filename prevented the JavaScript/CSS paths and login checks from being populated. The update also adds app-tile registration and an automatic frontend build hook.
+
+For Frappe Cloud or a Press-based hosting panel:
+
+1. Merge the fix into the branch tracked by your bench (the reported installation tracks `main`).
+2. In the bench group's Apps section, fetch the latest app update and start **Deploy and Update**, selecting the existing site. Do not uninstall the app or remove its templates.
+3. Wait for the asset build and migration to finish. The new build hook generates the viewer; migration clears the old blank-page cache.
+4. Hard-refresh Desk or sign out and back in. Click **ESAFE Reports** on the Apps screen, or open `/esafe-reports` directly. The legacy Desk entry opens the same full-page workspace.
+
+See the provider's [application update/deploy steps](https://docs.frappe.io/cloud/installing-an-app). For a self-managed bench, update the checkout, install Node dependencies, then run:
+
+```bash
+bench build --app esafe_reports
+bench --site YOUR_SITE migrate
+bench --site YOUR_SITE clear-cache
+```
+
+Restart the deployment services if your hosting workflow does not restart them. A fresh build is required; updating only the Python controller does not generate missing frontend assets.
+
+### New installation
+
 Requirements: an existing working ERPNext/Frappe 16 bench, its supported Python runtime, Node.js/npm, Git, and permission to install custom apps. Use the normal bench operating-system account. Frappe's current [installation requirements](https://docs.frappe.io/framework/user/en/installation) apply.
 
 Extract the release ZIP into its own directory named `esafe_reports`, outside your bench's `apps` directory. From that directory run:
@@ -23,7 +46,7 @@ For Frappe Cloud, Docker or managed hosting, use the provider's custom-app deplo
 ## Open and configure
 
 1. Sign in to your ERPNext site using a Desk account.
-2. Open `https://YOUR-SITE/esafe-reports`, or the Desk page `/app/esafe-reports`.
+2. Click **ESAFE Reports** on the Apps screen, or open `https://YOUR-SITE/esafe-reports`. The legacy Desk entry opens the same full-page workspace.
 3. Choose a permitted company and a small date range first.
 4. Open **Commissions → Rates & targets**. Set each salesperson's invoice rate, collection rate, sales target and target bonus. Choose the bonus method: all sales after target, excess sales only, or a fixed amount.
 5. Save the configured view as a template. Live templates belong privately to that ERPNext user and work on their other devices.
@@ -64,7 +87,8 @@ The local test suite validates calculations, endpoint contracts and mocked live 
 
 ## Troubleshooting
 
-- **Build the viewer first:** run `npm ci` and `npm run build:frappe` from `apps/esafe_reports`, then `bench build --app esafe_reports`.
+- **Missing icon or blank page after an older installation:** deploy 0.2.1 or later using the upgrade steps above, then hard-refresh Desk. The controller must be named `esafe_reports.py`, not `esafe-reports.py`.
+- **Build the viewer first:** run `npm ci` from `apps/esafe_reports`, then `bench build --app esafe_reports`. The app build hook compiles and checks the viewer automatically.
 - **Missing ledger permissions:** have an administrator review the user's Payment Ledger Entry access. Do not remove the permission checks to make the error disappear.
 - **No accessible ledger for an invoice:** reconcile that invoice's accounting records and account/user permissions. The app deliberately refuses to invent a balance.
 - **Report too large:** narrow the dates. Complete calculations are capped at 2,000 invoices, 20,000 ledger entries and 30,000 allocated rows per request; the app fails explicitly rather than returning truncated totals. Use ERPNext's native/prepared reports for larger workloads.

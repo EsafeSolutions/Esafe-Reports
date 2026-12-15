@@ -1,6 +1,7 @@
 """Build the distributable from source plus the prebuilt Frappe viewer."""
 import json
 import zipfile
+import tomllib
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
@@ -13,8 +14,9 @@ for path in [entry["file"], *entry.get("css", [])]:
         raise SystemExit("The compiled viewer manifest references a missing file.")
 output = root / "output"
 output.mkdir(exist_ok=True)
-archive = output / "esafe_reports-0.2.0.zip"
-files = [root / name for name in ["README.md", "INSTALL.md", "VERIFICATION.md", "LICENSE", "pyproject.toml", "package.json", "package-lock.json", "index.html", "vite.config.js", "playwright.config.js", ".gitignore"]]
+version = tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
+archive = output / f"esafe_reports-{version}.zip"
+files = [root / name for name in ["README.md", "INSTALL.md", "VERIFICATION.md", "LICENSE", "pyproject.toml", "package.json", "package-lock.json", "index.html", "vite.config.js", "playwright.config.js", "requirements-test.txt", ".gitignore"]]
 for directory in ["esafe_reports", "src", "scripts", "tests"]:
     files.extend(p for p in (root / directory).rglob("*") if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc")
 with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:

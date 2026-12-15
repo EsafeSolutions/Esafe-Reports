@@ -1,2 +1,36 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#16634b"><title>ESAFE Reports</title>{% for css in viewer_css %}<link rel="stylesheet" href="{{ css }}">{% endfor %}</head><body><div id="root"></div><script>window.__ESAFE_RUNTIME__={mode:"live",csrf:{{ csrf_json | safe }}};</script><script type="module" src="{{ viewer_js }}"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#16634b">
+  <title>ESAFE Reports</title>
+  {% for css in viewer_css %}<link rel="stylesheet" href="{{ css }}">{% endfor %}
+</head>
+<body>
+  {% if viewer_js and csrf_json %}
+  <div id="root">
+    <section data-esafe-loading style="padding:48px;font-family:system-ui,sans-serif;color:#16634b;line-height:1.7">
+      <h1>ESAFE Reports</h1>
+      <p>Opening your report workspace…</p>
+    </section>
+  </div>
+  <script>
+    window.__ESAFE_RUNTIME__ = {mode: "live", csrf: {{ csrf_json | safe }}};
+    window.addEventListener("error", function () {
+      var loading = document.querySelector("[data-esafe-loading]");
+      if (!loading) return;
+      loading.querySelector("p").textContent = "The report viewer could not load. Ask your administrator to rebuild ESAFE Reports assets, then reload this page.";
+    }, true);
+  </script>
+  <script type="module" src="{{ viewer_js }}"></script>
+  {% else %}
+  <main style="padding:48px;font-family:system-ui,sans-serif;line-height:1.7">
+    <h1>ESAFE Reports needs an update</h1>
+    <p>The report page controller or compiled assets did not load. Redeploy the latest ESAFE Reports update and rebuild its assets.</p>
+    <a href="/desk">Return to ERPNext</a>
+  </main>
+  {% endif %}
+  <noscript><p>Enable JavaScript to use the report viewer.</p></noscript>
+</body>
+</html>
