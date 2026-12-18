@@ -10,6 +10,48 @@ class Attr(dict):
     __getattr__ = dict.get
 
 class ApiTests(unittest.TestCase):
+    def test_outstanding_asof_includes_older_invoices_and_journals(self):
+        def get_list(doctype, **kwargs):
+            if doctype == 'Company': return [Attr(name='ESAFE')]
+            if doctype == 'Payment Ledger Entry':
+                return [Attr(name='L1', against_voucher_type='Sales Invoice', against_voucher_no='OLD', party='C', amount=120),
+                        Attr(name='L2', against_voucher_type='Sales Invoice', against_voucher_no='OLD', party='C', amount=-50),
+                        Attr(name='L3', against_voucher_type='Journal Entry', against_voucher_no='JE', party='C', amount=30)]
+            return [Attr(name='OLD' if doctype == 'Sales Invoice' else 'JE')]
+        self.fake.get_list.side_effect = get_list
+        def get_doc(doctype, name):
+            doc = Mock()
+            data = {'doctype': doctype, 'name': name, 'posting_date': '2020-01-01', 'customer': 'C', 'base_grand_total': 120}
+            if doctype == 'Journal Entry': data['accounts'] = [{'party_type': 'Customer', 'party': 'C', 'debit': 30, 'credit': 0}]
+            if doctype == 'Customer': data = {'name': 'C', 'territory': 'West'}
+            doc.as_dict.return_value = data
+            return doc
+        self.fake.get_doc.side_effect = get_doc
+        result = self.api.outstanding_data('ESAFE', '2026-12-18')
+        self.assertEqual(sum(r['balance'] for r in result['rows']), 10000)
+        self.assertEqual({r['type'] for r in result['rows']}, {'SLS', 'GJE'})
+        self.assertTrue(result['canExport'])
+        call = next(c for c in self.fake.get_list.call_args_list if c.args[0] == 'Payment Ledger Entry')
+        self.assertEqual(call.kwargs['filters']['posting_date'], ['<=', '2026-12-18'])
+        self.assertNotIn('ignore_permissions', call.kwargs)
+        self.fake.has_permission.side_effect = lambda doctype, permission: permission != 'export'
+        self.assertFalse(self.api.outstanding_data('ESAFE', '2026-12-18')['canExport'])
+
+    def test_outstanding_rejects_missing_access_and_invalid_dates(self):
+        self.fake.get_list.return_value = [Attr(name='ESAFE')]
+        with self.assertRaises(ValueError): self.api.outstanding_data('ESAFE', '2026-02-30')
+        self.fake.has_permission.return_value = False
+        with self.assertRaises(PermissionError): self.api.outstanding_data('ESAFE', '2026-12-18')
+
+    def test_outstanding_inaccessible_document_never_silently_disappears(self):
+        def get_list(doctype, **kwargs):
+            if doctype == 'Company': return [Attr(name='ESAFE')]
+            if doctype == 'Payment Ledger Entry': return [Attr(name='L1', against_voucher_type='Sales Invoice', against_voucher_no='PRIVATE', party='C', amount=10)]
+            return []
+        self.fake.get_list.side_effect = get_list
+        with self.assertRaisesRegex(PermissionError, 'not accessible'):
+            self.api.outstanding_data('ESAFE', '2026-12-18')
+
     def setUp(self):
         self.fake=types.ModuleType('frappe')
         self.fake.session=types.SimpleNamespace(user='sam@example.com')

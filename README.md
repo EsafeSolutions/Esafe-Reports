@@ -34,6 +34,14 @@ Version 0.2.1 fixes the website controller filename, registers the app tile, and
 - A searchable **ERPNext report library** showing all report types permitted to the logged-in user. Native reports open in ERPNext with their full original filters and prepared-report support.
 - Private templates that save layout, dates or date-inheritance preference, filters, pins, sorting, commission plans and company. Live templates persist in ERPNext across devices; demo templates use browser storage.
 
+## Outstanding / A/R Aging and PDF export
+
+Open **Outstanding / A/R Aging** in the sidebar. Select a company, As-of date, salesperson, customer or territory. **All time** includes all open documents through the As-of date; optional Document From/To filters select a posting-date cohort. The all-time summary keeps entity filters but ignores the document date range.
+
+The report groups customer documents by territory and shows type, posting date, reference, memo, age in days, original tax-inclusive amount and remaining balance, with customer, territory and grand totals. Salesperson shares follow invoice sales-team percentages; journals without a sales team are Unassigned. Credit notes retain their negative balances. Settled documents and unallocated payment advances are excluded.
+
+Use **Preview PDF** or **Export PDF** for the selected report, or **Export salesperson sections PDF** for one download with a section per salesperson. PDF exports include all matching records, repeated headers and page numbers. ERPNext read and export permissions apply; inaccessible documents and oversized reports produce explicit errors. Save a template to reuse the filters. Demo amounts are illustrative; reconcile live totals against ERPNext before operational use.
+
 ## Three separate commission calculations
 
 Configure **Commissions → Rates & targets**:

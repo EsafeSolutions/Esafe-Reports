@@ -45,6 +45,7 @@ import { reports, initialConfig } from "./data.js";
 import useWorkspace from "./useWorkspace.js";
 import { isLive, templateRepository } from "./api.js";
 import ReportLibrary from "./components/ReportLibrary.jsx";
+import OutstandingReport from "./components/OutstandingReport.jsx";
 import {
   CommissionSummary,
   CommissionSettingsDialog,
@@ -156,7 +157,12 @@ export default function App() {
   }, []);
   const navigate = (id) => {
     setMobileNav(false);
-    if (id === "overview" || id === "templates" || id === "library") {
+    if (
+      id === "overview" ||
+      id === "templates" ||
+      id === "library" ||
+      id === "outstanding"
+    ) {
       setPage(id);
       return;
     }
@@ -200,7 +206,12 @@ export default function App() {
       name,
       created: new Date().toISOString(),
       keepDates,
-      config: { ...config, company: workspace.company, search: "" },
+      config: {
+        ...config,
+        company: workspace.company,
+        search: "",
+        outstandingPage: page === "outstanding",
+      },
     };
     try {
       const saved = isLive ? await templateRepository.save(entry) : entry;
@@ -231,11 +242,25 @@ export default function App() {
     setConfig(
       sanitizeConfig({
         ...t.config,
-        ...(t.keepDates === false ? { from: config.from, to: config.to } : {}),
+        ...(t.keepDates === false
+          ? {
+              from: config.from,
+              to: config.to,
+              outstanding: {
+                ...t.config.outstanding,
+                asOf:
+                  config.outstanding?.asOf ||
+                  workspace.session?.today ||
+                  new Date().toISOString().slice(0, 10),
+                from: config.outstanding?.from || "",
+                to: config.outstanding?.to || "",
+              },
+            }
+          : {}),
         search: "",
       }),
     );
-    setPage("report");
+    setPage(t.config.outstandingPage ? "outstanding" : "report");
     notify(`Opened “${t.name}”. You can change the dates anytime.`);
   };
   const deleteTemplate = async (id) => {
@@ -275,13 +300,15 @@ export default function App() {
     config.report === "commission" ||
     config.custom?.columns?.includes("commission");
   const visibleName =
-    page === "library"
-      ? "ERPNext report library"
-      : page === "templates"
-        ? "Saved templates"
-        : page === "overview"
-          ? "Overview"
-          : definition.name;
+    page === "outstanding"
+      ? "Outstanding / A/R Aging"
+      : page === "library"
+        ? "ERPNext report library"
+        : page === "templates"
+          ? "Saved templates"
+          : page === "overview"
+            ? "Overview"
+            : definition.name;
   return (
     <div className="app-shell">
       <Sidebar
@@ -335,7 +362,9 @@ export default function App() {
                     ? "A clear starting point for every business question."
                     : config.custom
                       ? "Your report, your way. Adjust dates and filters anytime."
-                      : definition.subtitle}
+                      : page === "outstanding"
+                        ? "Customer-wise outstanding balances, aging and PDF export."
+                        : definition.subtitle}
               </p>
             </div>
             <div className="heading-actions">
@@ -378,6 +407,14 @@ export default function App() {
               )}
             </div>
           </div>
+          {page === "outstanding" && (
+            <OutstandingReport
+              workspace={workspace}
+              config={config}
+              onChange={onChange}
+              onSave={() => open("save")}
+            />
+          )}
           {page === "report" && (
             <>
               {isLive && (

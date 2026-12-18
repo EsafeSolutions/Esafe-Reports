@@ -1,11 +1,20 @@
 import { initialConfig, starterTemplates, reports } from "./data.js";
 import { normalizeCommissionSettings } from "./commissions.js";
 import { validDate } from "./dates.js";
+import { outstandingDefaults } from "./outstanding.js";
 const CONFIG_KEY = "esafe.report.config.v1",
   TEMPLATES_KEY = "esafe.report.templates.v1";
 export function sanitizeConfig(raw) {
   if (!raw || typeof raw !== "object") return { ...initialConfig };
   const next = { ...initialConfig, ...raw };
+  const defaults = outstandingDefaults(new Date().toISOString().slice(0, 10));
+  next.outstanding = Object.fromEntries(
+    Object.entries(defaults).map(([key, value]) => [
+      key,
+      typeof raw.outstanding?.[key] === "string" ? raw.outstanding[key] : value,
+    ]),
+  );
+  next.outstandingPage = raw.outstandingPage === true;
   next.commissionSettings = normalizeCommissionSettings(
     next.commissionSettings || {
       [next.commissionBasis === "sales" ? "invoiceRate" : "collectionRate"]:

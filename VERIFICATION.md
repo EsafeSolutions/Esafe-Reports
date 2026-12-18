@@ -46,3 +46,12 @@ This was visually checked against the working concept for composition, typograph
 The installed-site URL was supplied for this patch, and its public HTML confirmed the unresolved template variables. Authenticated site or hosting/server access was not available. The patch has **not** been deployed to the site, and its real login/CSRF round-trip, custom-role permissions and financial reconciliation remain to be verified after the update.
 
 Use the installer and first-live-acceptance steps in INSTALL.md. Monetary presentation is rounded to two decimals; unallocated advances are excluded; plans are template-based calculator settings, not automatic payroll or Sales Person master updates.
+
+## Outstanding / A/R Aging addition (2026-12-18)
+
+- Frontend unit tests: 22 passed, including document grouping, all-time versus date cohort, credits, and PDF pagination.
+- Backend tests: 34 passed, including historical receivables, journals, allocation rounding, permissions, and inaccessible-document failures.
+- Browser scenarios: all 14 reported passed, including the new report's filters, PDF download/preview, template reload, mobile overflow check and live export/error behavior. On this Windows host the runner remained in teardown after the last result and was interrupted; no test case failed in the final run.
+- Production and Frappe builds succeeded. PDF generation is loaded on demand.
+- Rendered and inspected the reference and generated PDF pages. The sample includes customer/territory subtotals, salesperson sections, repeated headers and grand totals. A stress case exercised a journal memo across 14 pages.
+- Live browser responses and backend database access remain mocked. Installation on a real ERPNext 16 site and reconciliation against native receivables are still required. PDF uses the standard Helvetica font; non-Latin customer names need an embedded font before use.

@@ -124,6 +124,83 @@ def report_data(company, from_date, to_date, source="sales", collections=0, comm
 
 
 @frappe.whitelist()
+def outstanding_data(company, as_of):
+    """All accessible open receivables through a date; no five-year cohort limit."""
+    from esafe_reports.outstanding import document_rows
+    from esafe_reports.ledger import minor
+    _desk_user()
+    _company(company)
+    try:
+        end = date.fromisoformat(as_of).isoformat()
+    except (ValueError, TypeError):
+        frappe.throw("Choose a valid As-of date.")
+    doctypes = ("Sales Invoice", "Journal Entry")
+    for doctype in (*doctypes, "Payment Ledger Entry", "Customer"):
+        if not frappe.has_permission(doctype, "read"):
+            frappe.throw(f"Read access to {doctype} is required for complete outstanding totals.", frappe.PermissionError)
+    entries = _read("Payment Ledger Entry", {
+        "company": company, "delinked": 0, "account_type": "Receivable",
+        "party_type": "Customer", "posting_date": ["<=", end],
+        "against_voucher_type": ["in", list(doctypes)],
+    }, ["name", "against_voucher_type", "against_voucher_no", "party", "amount"], MAX_LEDGER)
+    balances = {}
+    for entry in entries:
+        key = (entry.against_voucher_type, entry.against_voucher_no)
+        parties = balances.setdefault(key, {})
+        parties[entry.party] = parties.get(entry.party, 0) + minor(entry.amount)
+    rows = []
+    count = 0
+    for doctype in doctypes:
+        names = [name for (kind, name), parties in balances.items() if kind == doctype and any(parties.values())]
+        for offset in range(0, len(names), PAGE):
+            batch = names[offset:offset + PAGE]
+            accessible = _read(doctype, {"name": ["in", batch], "company": company, "docstatus": 1,
+                                          "posting_date": ["<=", end]}, ["name"], MAX_INVOICES)
+            if {d.name for d in accessible} != set(batch):
+                frappe.throw("Some outstanding documents are not accessible. A complete report cannot be calculated.", frappe.PermissionError)
+            for item in accessible:
+                count += 1
+                if count > MAX_INVOICES:
+                    frappe.throw("Too many outstanding documents. A complete report cannot be calculated.")
+                doc = frappe.get_doc(doctype, item.name)
+                doc.check_permission("read")
+                doc.apply_fieldlevel_read_permissions()
+                data = doc.as_dict()
+                required = ("posting_date", "accounts") if doctype == "Journal Entry" else ("posting_date", "customer", "base_grand_total")
+                if any(data.get(field) is None for field in required):
+                    frappe.throw("Required outstanding amount fields are not readable.", frappe.PermissionError)
+                parties = balances[(doctype, item.name)]
+                if doctype == "Journal Entry":
+                    for account in data["accounts"]:
+                        if account.get("party_type") == "Customer" and any(account.get(f) is None for f in ("party", "debit", "credit")):
+                            frappe.throw("Journal receivable fields are not readable.", frappe.PermissionError)
+                try:
+                    document = document_rows(data, parties, end)
+                except ValueError as exc:
+                    frappe.throw(f"Cannot calculate {item.name}: {exc}")
+                represented = {r["customerId"] for r in document}
+                if any(value and party not in represented for party, value in parties.items()):
+                    frappe.throw("Outstanding party fields are not readable or do not match the ledger.", frappe.PermissionError)
+                for row in document:
+                    customer = frappe.get_doc("Customer", row["customerId"])
+                    customer.check_permission("read")
+                    customer.apply_fieldlevel_read_permissions()
+                    customer_data = customer.as_dict()
+                    if not customer_data.get("name"):
+                        frappe.throw("Customer fields are not readable.", frappe.PermissionError)
+                    if row["territory"] == "Unassigned":
+                        row["territory"] = customer_data.get("territory") or "Unassigned"
+                    rows.append(row)
+                    if len(rows) > MAX_RECORDS:
+                        frappe.throw("Too many outstanding allocations. A complete report cannot be calculated.")
+    return {"rows": rows, "company": company, "asOf": end,
+            "currency": frappe.get_cached_value("Company", company, "default_currency"),
+            "canExport": all(frappe.has_permission(d, "export") for d in (*doctypes, "Payment Ledger Entry", "Customer")),
+            "notes": ["Balances include allocated credits and journals through the As-of date. Unallocated payment advances are excluded.",
+                      "Salesperson amounts use invoice sales-team shares. Journals without a sales team are Unassigned."]}
+
+
+@frappe.whitelist()
 def report_catalog():
     _desk_user()
     # Metadata discovery may include an unreadable report; test each report's own permission before returning its name.

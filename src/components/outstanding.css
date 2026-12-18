@@ -1,0 +1,116 @@
+.outstanding-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: end;
+  padding: 18px;
+  border: 1px solid var(--border);
+  background: white;
+  border-radius: 8px;
+}
+.outstanding-toolbar label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  min-width: 145px;
+}
+.outstanding-toolbar select,
+.outstanding-toolbar input {
+  padding: 9px;
+  border: 1px solid #dce3df;
+  border-radius: 5px;
+  background: white;
+  max-width: 260px;
+}
+.outstanding-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0;
+}
+.outstanding-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.outstanding-summary div {
+  background: white;
+  border: 1px solid var(--border);
+  padding: 18px;
+  border-radius: 8px;
+}
+.outstanding-summary span {
+  display: block;
+  font-size: 12px;
+  color: #597265;
+  margin-bottom: 10px;
+}
+.outstanding-summary strong {
+  font-size: 23px;
+}
+.outstanding-report > p {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.outstanding-report [role="alert"] {
+  color: #a52121;
+  background: #fff0ee;
+  padding: 12px;
+}
+.outstanding-table-wrap {
+  overflow: auto;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.outstanding-table {
+  width: 100%;
+  min-width: 820px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.outstanding-table th,
+.outstanding-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid #e8edea;
+  text-align: left;
+  vertical-align: top;
+}
+.outstanding-table td:nth-child(2),
+.outstanding-table td:nth-last-child(-n + 3) {
+  white-space: nowrap;
+}
+.outstanding-table td:nth-last-child(-n + 3),
+.outstanding-table thead th:nth-last-child(-n + 3) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.outstanding-table .territory-row {
+  background: #eaf3ed;
+}
+.outstanding-table .customer-row {
+  background: #f8faf9;
+}
+.outstanding-table .subtotal-row {
+  font-weight: 600;
+}
+.outstanding-table .grand-total-row {
+  background: #daebdf;
+  font-weight: 700;
+}
+.outstanding-preview iframe {
+  width: 100%;
+  height: 75vh;
+  border: 1px solid #dce3df;
+  margin-top: 12px;
+}
+@media (max-width: 760px) {
+  .outstanding-summary {
+    grid-template-columns: 1fr;
+  }
+  .outstanding-toolbar label {
+    flex: 1;
+  }
+}

@@ -74,6 +74,13 @@ export default function Sidebar({
             <LayoutGrid size={18} />
             Overview
           </button>
+          <button
+            className={`nav-item ${active === "outstanding" ? "active" : ""}`}
+            onClick={() => onNavigate("outstanding")}
+          >
+            <Coins size={18} />
+            Outstanding / A/R Aging
+          </button>
           {reports.map((r) => {
             const Icon = icons[r.icon];
             return (

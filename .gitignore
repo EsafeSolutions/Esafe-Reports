@@ -9,3 +9,4 @@ esafe_reports/public/viewer/
 *.egg-info/
 output/
 test-results/
+tmp/test-deps/
