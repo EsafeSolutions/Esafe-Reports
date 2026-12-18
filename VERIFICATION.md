@@ -49,6 +49,8 @@ Use the installer and first-live-acceptance steps in INSTALL.md. Monetary presen
 
 ## Outstanding / A/R Aging addition (2026-12-18)
 
+PDF permission fix: the original check incorrectly required Export on invoices, journals, Customer and Payment Ledger Entry. PDF now accepts document-level Print or Export for the selected source documents. Regression coverage verifies print-only users, export-only users, denied documents, and an invoice salesperson selection unaffected by an unprintable journal outside the selection. Existing read and field permissions remain enforced. Apply both backend and compiled viewer updates to the installed site, then clear cache and refresh.
+
 - Frontend unit tests: 22 passed, including document grouping, all-time versus date cohort, credits, and PDF pagination.
 - Backend tests: 34 passed, including historical receivables, journals, allocation rounding, permissions, and inaccessible-document failures.
 - Browser scenarios: all 14 reported passed, including the new report's filters, PDF download/preview, template reload, mobile overflow check and live export/error behavior. On this Windows host the runner remained in teardown after the last result and was interrupted; no test case failed in the final run.

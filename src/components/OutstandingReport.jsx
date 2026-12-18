@@ -71,6 +71,19 @@ export default function OutstandingReport({
   const rows = filterOutstanding(source, f),
     allTime = filterOutstanding(source, f, true);
   const groups = outstandingGroups(rows);
+  const canPDF = rows.every((row) =>
+    typeof row.canExport === "boolean"
+      ? row.canExport
+      : data?.canExport === true,
+  );
+  const blockedSources = [
+    ...new Set(
+      rows
+        .filter((row) => row.canExport === false)
+        .map((row) => row.doctype || "source documents"),
+    ),
+  ].join(", ");
+  const permissionMessage = `PDF requires Print or Export permission for ${blockedSources || "the invoices and journals included in this report"}. Ask your ERPNext administrator to check those document permissions.`;
   const loading = isLive && !data && !error && !validation;
   const update = (patch) => onChange({ outstanding: { ...f, ...patch } });
   const people = [...new Set(source.map((r) => r.salesperson))].sort();
@@ -79,12 +92,7 @@ export default function OutstandingReport({
     ...new Map(source.map((r) => [r.customerId, r.customer])).entries(),
   ].sort((a, b) => a[1].localeCompare(b[1]));
   const disabled =
-    !rows.length ||
-    !!validation ||
-    loading ||
-    !!error ||
-    !data?.canExport ||
-    busy;
+    !rows.length || !!validation || loading || !!error || !canPDF || busy;
   const exportPDF = async (combined = false, showPreview = false) => {
     setBusy(true);
     setPreviewError("");
@@ -205,6 +213,9 @@ export default function OutstandingReport({
         <Button
           variant="primary"
           disabled={disabled}
+          title={
+            !canPDF ? permissionMessage : "Download the selected report as PDF"
+          }
           onClick={() => exportPDF()}
         >
           Export PDF
@@ -266,8 +277,8 @@ export default function OutstandingReport({
               journals appear separately. Unallocated payment advances are
               excluded.
             </p>
-            {!data.canExport && (
-              <p>ERPNext export permission is required for PDF export.</p>
+            {rows.length > 0 && !canPDF && (
+              <p role="status">{permissionMessage}</p>
             )}
             {!rows.length ? (
               <p>No outstanding documents match these filters.</p>

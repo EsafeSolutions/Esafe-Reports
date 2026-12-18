@@ -54,6 +54,7 @@ For Frappe Cloud, Docker or managed hosting, use the provider's custom-app deplo
 
 ## Permissions
 
+- Outstanding PDF output requires **Print or Export** permission on each Sales Invoice or Journal Entry in the filtered report, in addition to the report's existing read permissions. Export permission on Customer or Payment Ledger Entry is not required for PDF. An unrelated journal outside the selected salesperson/customer/date range does not disable an invoice-only PDF. If output is denied, the page identifies the source document types requiring permission.
 - Summary data requires read access to Company, Sales Invoice or Purchase Invoice, and Payment Ledger Entry. Accounts users normally have the ledger permissions; administrators should grant only the access appropriate for each reporting user.
 - Every list query applies Frappe permissions. Loaded invoices are checked again and field-level read restrictions are applied before extracting data.
 - Draft/cancelled invoices and delinked ledger entries are excluded. Results are restricted to the chosen accessible company.

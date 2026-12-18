@@ -8,6 +8,7 @@ test("live outstanding uses its endpoint and blocks exports and totals on errors
     window.__ESAFE_RUNTIME__ = { mode: "live", csrf: "test" };
   });
   let fail = false;
+  let printableInvoices = false;
   await page.route("**/api/method/esafe_reports.api.*", async (route) => {
     const url = new URL(route.request().url()),
       method = url.pathname.split(".").at(-1);
@@ -33,7 +34,17 @@ test("live outstanding uses its endpoint and blocks exports and totals on errors
         canExport: false,
       },
       outstanding_data: {
-        rows: demoOutstanding(url.searchParams.get("as_of") || "2026-12-18"),
+        rows: demoOutstanding(
+          url.searchParams.get("as_of") || "2026-12-18",
+        ).map((row) =>
+          printableInvoices
+            ? {
+                ...row,
+                doctype: row.type === "GJE" ? "Journal Entry" : "Sales Invoice",
+                canExport: row.type !== "GJE",
+              }
+            : row,
+        ),
         company: "ESAFE",
         currency: "LKR",
         canExport: false,
@@ -49,6 +60,23 @@ test("live outstanding uses its endpoint and blocks exports and totals on errors
   await expect(
     page.getByRole("button", { name: "Export PDF", exact: true }),
   ).toBeDisabled();
+  await expect(
+    page.getByText(/PDF requires Print or Export permission/),
+  ).toBeVisible();
+  printableInvoices = true;
+  await page.getByRole("button", { name: "Refresh", exact: true }).click();
+  await expect(
+    page.getByText(/PDF requires Print or Export permission for Journal Entry/),
+  ).toBeVisible();
+  await page
+    .getByLabel("Outstanding salesperson", { exact: true })
+    .selectOption("Nuwan Perera");
+  await expect(
+    page.getByRole("button", { name: "Export PDF", exact: true }),
+  ).toBeEnabled();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export PDF", exact: true }).click();
+  expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
   fail = true;
   await page.getByRole("button", { name: "Refresh", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText("permission");

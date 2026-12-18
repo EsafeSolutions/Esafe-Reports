@@ -181,7 +181,14 @@ def outstanding_data(company, as_of):
                 represented = {r["customerId"] for r in document}
                 if any(value and party not in represented for party, value in parties.items()):
                     frappe.throw("Outstanding party fields are not readable or do not match the ledger.", frappe.PermissionError)
+                # PDF is a printable report, not a raw export of the internal ledger.
+                # Check each source document so unrelated journals/customers do not
+                # disable PDF output for an otherwise permitted invoice selection.
+                can_pdf = bool(frappe.has_permission(doctype, "print", doc=doc)
+                               or frappe.has_permission(doctype, "export", doc=doc))
                 for row in document:
+                    row["doctype"] = doctype
+                    row["canExport"] = can_pdf
                     customer = frappe.get_doc("Customer", row["customerId"])
                     customer.check_permission("read")
                     customer.apply_fieldlevel_read_permissions()
@@ -195,7 +202,7 @@ def outstanding_data(company, as_of):
                         frappe.throw("Too many outstanding allocations. A complete report cannot be calculated.")
     return {"rows": rows, "company": company, "asOf": end,
             "currency": frappe.get_cached_value("Company", company, "default_currency"),
-            "canExport": all(frappe.has_permission(d, "export") for d in (*doctypes, "Payment Ledger Entry", "Customer")),
+            "canExport": all(row["canExport"] for row in rows),
             "notes": ["Balances include allocated credits and journals through the As-of date. Unallocated payment advances are excluded.",
                       "Salesperson amounts use invoice sales-team shares. Journals without a sales team are Unassigned."]}
 

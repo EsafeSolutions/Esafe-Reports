@@ -34,7 +34,18 @@ class ApiTests(unittest.TestCase):
         call = next(c for c in self.fake.get_list.call_args_list if c.args[0] == 'Payment Ledger Entry')
         self.assertEqual(call.kwargs['filters']['posting_date'], ['<=', '2026-12-18'])
         self.assertNotIn('ignore_permissions', call.kwargs)
-        self.fake.has_permission.side_effect = lambda doctype, permission: permission != 'export'
+        self.fake.has_permission.side_effect = lambda doctype, permission, **kwargs: permission != 'export'
+        printable = self.api.outstanding_data('ESAFE', '2026-12-18')
+        self.assertTrue(printable['canExport'])
+        self.assertTrue(all(row['canExport'] for row in printable['rows']))
+        self.fake.has_permission.side_effect = lambda doctype, permission, **kwargs: permission == 'read' or (permission == 'print' and doctype == 'Sales Invoice')
+        mixed = self.api.outstanding_data('ESAFE', '2026-12-18')
+        self.assertFalse(mixed['canExport'])
+        self.assertTrue(next(r for r in mixed['rows'] if r['type'] == 'SLS')['canExport'])
+        self.assertFalse(next(r for r in mixed['rows'] if r['type'] == 'GJE')['canExport'])
+        self.fake.has_permission.side_effect = lambda doctype, permission, **kwargs: permission in ('read', 'export')
+        self.assertTrue(self.api.outstanding_data('ESAFE', '2026-12-18')['canExport'])
+        self.fake.has_permission.side_effect = lambda doctype, permission, **kwargs: permission == 'read'
         self.assertFalse(self.api.outstanding_data('ESAFE', '2026-12-18')['canExport'])
 
     def test_outstanding_rejects_missing_access_and_invalid_dates(self):
